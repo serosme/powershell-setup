@@ -48,6 +48,12 @@ function z {
     }
 }
 
+function t {
+    $target = Join-Path $env:USERPROFILE "workspace\tmp"
+    New-Item -Path $target -ItemType Directory -Force | Out-Null
+    Set-Location $target
+}
+
 function gb {
     param(
         [string]$Path = ""
