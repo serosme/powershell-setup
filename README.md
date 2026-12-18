@@ -9,13 +9,13 @@ Open **Windows PowerShell 5.1** (`powershell.exe`). Clone with Git, or skip
 this command if you already have a checkout.
 
 ```powershell
-git clone https://github.com/serosme/powershell-setup.git "$env:USERPROFILE\workspace\powershell-setup"
+git clone https://github.com/serosme/powershell-setup.git "$env:USERPROFILE\workspace\repos\powershell-setup"
 ```
 
 Check the checkout and your current profile. Adjust `$repo` if needed.
 
 ```powershell
-$repo = "$env:USERPROFILE\workspace\powershell-setup"
+$repo = "$env:USERPROFILE\workspace\repos\powershell-setup"
 $target = (Resolve-Path -LiteralPath "$repo\Microsoft.PowerShell_profile.ps1" -ErrorAction Stop).Path
 $PROFILE
 Get-Item -LiteralPath $PROFILE -Force -ErrorAction SilentlyContinue | Select-Object LinkType, Target
@@ -65,7 +65,7 @@ Adjust the path if needed. If the profile is a link, editing it changes its
 target. Never add this line to the repository script itself.
 
 ```powershell
-. "$env:USERPROFILE\workspace\powershell-setup\Microsoft.PowerShell_profile.ps1"
+. "$env:USERPROFILE\workspace\repos\powershell-setup\Microsoft.PowerShell_profile.ps1"
 ```
 
 Put the line first to let your own function definitions take precedence.
