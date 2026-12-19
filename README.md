@@ -1,18 +1,19 @@
 # powershell-setup
 
-A Windows PowerShell 5.1 profile with a minimal `>` prompt, workspace shortcuts,
-and commands for Git Bash, Scoop and Windows Explorer.
+A Windows PowerShell 5.1 profile for navigating your workspace, launching Git Bash, updating Scoop apps and managing Explorer preferences. It sets a minimal `>` prompt.
 
-## Install
+## Choose an installation method
 
-Open **Windows PowerShell 5.1** (`powershell.exe`). Clone with Git, or skip
-this command if you already have a checkout.
+Use **Windows PowerShell 5.1** (`powershell.exe`). If you already have a checkout, skip the clone command. Keep the checkout in place with either method.
+
+- [Link the profile](#link-the-profile) to use the repository script directly.
+- [Load it from your profile](#load-it-from-your-profile) to keep your existing customizations.
 
 ```powershell
 git clone https://github.com/serosme/powershell-setup.git "$env:USERPROFILE\workspace\repos\powershell-setup"
 ```
 
-Check the checkout and your current profile. Adjust `$repo` if needed.
+Set `$repo` to the checkout path and check whether your current profile is already linked.
 
 ```powershell
 $repo = "$env:USERPROFILE\workspace\repos\powershell-setup"
@@ -24,7 +25,7 @@ Get-Item -LiteralPath $PROFILE -Force -ErrorAction SilentlyContinue | Select-Obj
 If the link already points to `$target`, skip to **Verify**. Otherwise choose
 one method below. Keep the checkout in place after installation.
 
-### A. Use the repository as your profile
+### Link the profile
 
 Back up any existing profile or link. This leaves the target of an old
 symbolic link in place. Save the printed backup path. If the rename fails,
@@ -58,7 +59,7 @@ $backup = Read-Host "Full path to the backup"
 Move-Item -LiteralPath $backup -Destination $PROFILE -ErrorAction Stop
 ```
 
-### B. Keep your existing profile
+### Load it from your profile
 
 Open your existing profile with `notepad.exe $PROFILE` and add this line once.
 Adjust the path if needed. If the profile is a link, editing it changes its
@@ -71,7 +72,7 @@ target. Never add this line to the repository script itself.
 Put the line first to let your own function definitions take precedence.
 Put it last to use the repository's definitions, including its `>` prompt.
 
-### Verify
+## Verify
 
 Open Windows PowerShell in a new window or Windows Terminal tab. Expect the
 `>` prompt unless your profile overrides it. Check all eight commands.
@@ -83,7 +84,34 @@ Get-Command z, t, gb, e, Reset-Notify, Set-Old-Context-Menu, Set-New-Context-Men
 After edits or `git pull`, start a new session or run `. $PROFILE` to reload.
 If loading fails, see [Troubleshooting](#troubleshooting).
 
-### Troubleshooting
+## Everyday commands
+
+Run `z` to enter your workspace, `t` for temporary files or `gb` to launch Git Bash here.
+
+| Command                  | What it does                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `z`                      | Go to `$env:USERPROFILE\workspace`.                                                                                           |
+| `z 'C:\My Projects'`     | Go to the specified directory.                                                                                                |
+| `t`                      | Create `$env:USERPROFILE\workspace\tmp` if needed and go there.                                                               |
+| `e`                      | Open `$env:USERPROFILE\workspace` in Explorer.                                                                                |
+| `e .` or `e .\README.md` | Open a directory or file with its default application.                                                                        |
+| `gb` or `gb C:\Projects` | Open Git Bash in the current or specified directory. Requires Git Bash, `wt` and a Windows Terminal profile named `Git Bash`. |
+| `Update-Scoop`           | Update Scoop and installed apps, then remove old versions if no update error was detected. Requires Scoop.                    |
+
+## Windows Explorer commands
+
+These commands stop Explorer after a successful registry operation. If the
+target key is absent, `Reset-Notify` and `Set-New-Context-Menu` return without
+stopping Explorer. Open Explorer windows may close. Finish any file transfers
+first.
+
+| Command                | What it does                                             |
+| ---------------------- | -------------------------------------------------------- |
+| `Reset-Notify`         | Delete saved notification area icon preferences.         |
+| `Set-Old-Context-Menu` | Enable the classic Windows 11 context menu override.     |
+| `Set-New-Context-Menu` | Remove the override to restore the default context menu. |
+
+## Troubleshooting
 
 If PowerShell says scripts are disabled or the profile is not digitally
 signed, check the effective [execution policy][policy] and each scope.
@@ -108,7 +136,9 @@ your administrator. Group Policy takes precedence over `CurrentUser`.
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-## Hide the startup banner in Windows Terminal
+## Optional Windows Terminal settings
+
+### Hide the startup banner
 
 1. In Windows Terminal (`wt`), press **Ctrl+,** for **Settings** and select
    **Profiles → Windows PowerShell → General**.
@@ -126,28 +156,3 @@ as `\\` in JSON and separate adjacent properties with a comma.
 ```text
 "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo"
 ```
-
-## Everyday commands
-
-| Command | What it does |
-| --- | --- |
-| `z` | Go to `$env:USERPROFILE\workspace`. |
-| `z 'C:\My Projects'` | Go to the specified directory. |
-| `t` | Create `$env:USERPROFILE\workspace\tmp` if needed and go there. |
-| `e` | Open `$env:USERPROFILE\workspace` in Explorer. |
-| `e .` or `e .\README.md` | Open a directory or file with its default application. |
-| `gb` or `gb C:\Projects` | Open Git Bash in the current or specified directory. Requires Git Bash, `wt` and a Windows Terminal profile named `Git Bash`. |
-| `Update-Scoop` | Update Scoop and installed apps, then remove old versions if no update error was detected. Requires Scoop. |
-
-## Windows Explorer commands
-
-These commands stop Explorer after a successful registry operation. If the
-target key is absent, `Reset-Notify` and `Set-New-Context-Menu` return without
-stopping Explorer. Open Explorer windows may close. Finish any file transfers
-first.
-
-| Command | What it does |
-| --- | --- |
-| `Reset-Notify` | Delete saved notification area icon preferences. |
-| `Set-Old-Context-Menu` | Enable the classic Windows 11 context menu override. |
-| `Set-New-Context-Menu` | Remove the override to restore the default context menu. |
