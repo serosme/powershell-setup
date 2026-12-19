@@ -31,15 +31,15 @@ function Update-Scoop {
     }
     foreach ($updateArgs in @('update'), @('update', '*')) {
         $failed = $false
-        # Scoop can print ERROR via Write-Host and still exit with code 0.
-        scoop @updateArgs 2>&1 6>&1 | ForEach-Object {
-            if ($_ -is [System.Management.Automation.ErrorRecord] -or
-                ($_ -is [System.Management.Automation.InformationRecord] -and "$_" -match '^ERROR ')) {
-                $failed = $true
-            }
+        & {
+            [CmdletBinding()]
+            param()
+            scoop @updateArgs
+        } -InformationVariable messages 2>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) { $failed = $true }
             $_
         }
-        if ($failed -or $LASTEXITCODE -ne 0) {
+        if ($failed -or $LASTEXITCODE -ne 0 -or $messages -match '^ERROR ') {
             Write-Warning "scoop $updateArgs failed, skipping cleanup"
             return
         }
